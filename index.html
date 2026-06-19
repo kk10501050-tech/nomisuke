@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>のみすけ 🍺</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: linear-gradient(135deg, #FFF9C4 0%, #FFF3E0 50%, #FCE4EC 100%);
+    min-height: 100vh;
+    color: #333;
+  }
+
+  /* ヘッダー */
+  header {
+    background: linear-gradient(90deg, #FF6B35, #FF8E53);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(255,107,53,0.4);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  header .level-badge {
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* タブナビ */
+  nav {
+    display: flex;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 52px;
+    z-index: 99;
+  }
+  nav button {
+    flex: 1;
+    padding: 10px 4px 8px;
+    border: none;
+    background: none;
+    font-size: 11px;
+    color: #999;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.2s;
+    position: relative;
+  }
+  nav button .nav-icon { font-size: 20px; }
+  nav button.active { color: #FF6B35; }
+  nav button.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    background: #FF6B35;
+    border-radius: 3px 3px 0 0;
+  }
+  nav button .badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 18px);
+    background: #F44336;
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  /* ページ */
+  .page { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* カード */
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* キャラクター */
+  .character-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .character-svg { transition: all 0.5s ease; }
+  .drunk-label {
+    font-size: 18px;
+    font-weight: 800;
+    margin-top: 12px;
+    color: #FF6B35;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    background: #F5F5F5;
+    border-radius: 10px;
+    height: 14px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4CAF50, #FFC107, #F44336);
+    transition: width 0.5s ease;
+  }
+  .alcohol-count {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* 体調ボタン */
+  .condition-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .condition-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2.5px solid #eee;
+    border-radius: 16px;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-size: 13px;
+  }
+  .condition-btn .emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+  .condition-btn.selected-good { border-color: #4CAF50; background: #E8F5E9; color: #2E7D32; font-weight: 700; }
+  .condition-btn.selected-tired { border-color: #FF9800; background: #FFF3E0; color: #E65100; font-weight: 700; }
+  .condition-btn.selected-bad { border-color: #F44336; background: #FFEBEE; color: #B71C1C; font-weight: 700; }
+
+  .advice-box {
+    background: linear-gradient(135deg, #EDE7F6, #F3E5F5);
+    border-left: 4px solid #9C27B0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #6A1B9A;
+    line-height: 1.6;
+  }
+
+  /* お酒ボタン */
+  .drink-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .drink-btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .drink-btn:active { transform: scale(0.94); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  /* ログ */
+  .log-list { display: flex; flex-direction: column; gap: 6px; }
+  .log-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #F9F9F9;
+    border-radius: 10px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .log-num { color: #bbb; font-size: 11px; width: 28px; flex-shrink: 0; }
+  .log-name { flex: 1; font-weight: 600; }
+  .log-time { color: #bbb; font-size: 11px; }
+  .log-pace { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .pace-fast { background: #FFEBEE; color: #C62828; }
+  .pace-ok { background: #E8F5E9; color: #2E7D32; }
+
+  /* 警告バナー */
+  .warning-banner {
+    display: none;
+    background: linear-gradient(135deg, #FF6B35, #FF8E53);
+    color: white;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.85} }
+
+  /* タイマーページ */
+  .timer-display {
+    text-align: center;
+    padding: 24px 0;
+  }
+  .timer-main {
+    font-size: 52px;
+    font-weight: 800;
+    color: #FF6B35;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-sub { font-size: 13px; color: #aaa; margin-top: 4px; }
+  .pace-display {
+    text-align: center;
+    padding: 16px;
+    border-radius: 16px;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* 翌朝ページ */
+  .morning-btn {
+    width: 100%;
+    padding: 16px 20px;
+    border: 2.5px solid #eee;
+    border-radius: 18px;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .morning-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+  .morning-btn .m-emoji { font-size: 36px; flex-shrink: 0; }
+  .morning-btn .m-info { flex: 1; }
+  .morning-btn .m-label { font-size: 16px; font-weight: 800; }
+  .morning-btn .m-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+  .morning-btn .m-exp {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  /* キャラページ */
+  .level-info {
+    text-align: center;
+    padding: 8px 0 20px;
+  }
+  .level-num {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FF6B35, #FF8E53);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .exp-bar-wrap { background: #F5F5F5; border-radius: 10px; height: 16px; overflow: hidden; margin: 10px 0 6px; }
+  .exp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #9C27B0, #E040FB);
+    border-radius: 10px;
+    transition: width 0.8s ease;
+  }
+  .unlock-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    background: #F9F9F9;
+    gap: 12px;
+  }
+  .unlock-item.unlocked { background: #EDE7F6; }
+  .unlock-icon { font-size: 24px; }
+  .unlock-info { flex: 1; }
+  .unlock-name { font-size: 14px; font-weight: 700; }
+  .unlock-cond { font-size: 11px; color: #aaa; }
+  .unlock-check { color: #4CAF50; font-size: 20px; }
+
+  /* 履歴ページ */
+  .history-item {
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    background: white;
+    border-radius: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    gap: 12px;
+  }
+  .history-date { font-size: 13px; font-weight: 700; color: #555; }
+  .history-detail { font-size: 12px; color: #aaa; margin-top: 2px; }
+  .history-morning { font-size: 24px; }
+  .history-exp { font-size: 11px; font-weight: 700; color: #9C27B0; }
+
+  /* ダイアログ */
+  .dialog-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .dialog-overlay.open { display: flex; }
+  .dialog {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 24px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+  .dialog h2 { font-size: 20px; margin-bottom: 10px; }
+  .dialog p { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 20px; }
+  .dialog-btns { display: flex; gap: 10px; justify-content: center; }
+  .btn-cancel { padding: 10px 24px; border: 2px solid #ddd; border-radius: 12px; background: white; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-ok { padding: 10px 24px; border: none; border-radius: 12px; background: linear-gradient(135deg,#FF6B35,#FF8E53); color: white; cursor: pointer; font-size: 14px; font-weight: 700; }
+
+  /* スナックバー */
+  .snackbar {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #323232;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 朝バナー */
+  .morning-alert {
+    display: none;
+    background: linear-gradient(135deg, #FFF9C4, #FFFDE7);
+    border: 2px solid #F9A825;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5D4037;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍺 のみすけ</h1>
+  <div class="level-badge" onclick="switchTab('character')">Lv.<span id="header-level">1</span> ⭐<span id="header-exp">0</span>EXP</div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('record')">
+    <span class="nav-icon">🍺</span>記録
+    <span class="badge" id="drink-badge" style="display:none"></span>
+  </button>
+  <button onclick="switchTab('timer')"><span class="nav-icon">⏱</span>タイマー</button>
+  <button onclick="switchTab('morning')">
+    <span class="nav-icon">☀️</span>翌朝
+    <span class="badge" id="morning-badge" style="display:none">!</span>
+  </button>
+  <button onclick="switchTab('character')"><span class="nav-icon">👤</span>キャラ</button>
+  <button onclick="switchTab('history')"><span class="nav-icon">📋</span>履歴</button>
+</nav>
+
+<!-- 記録タブ -->
+<div id="tab-record" class="page active">
+  <div id="morning-alert-banner" class="morning-alert" style="display:none" onclick="switchTab('morning')">
+    ☀️ 昨夜の答え合わせが未完了です！タップして記入する →
+  </div>
+  <div id="warning-banner" class="warning-banner">
+    💧 ペースが早すぎます！お水を1杯飲みましょう 🚰
+  </div>
+
+  <!-- キャラクター -->
+  <div class="card">
+    <div class="character-wrap">
+      <div class="drunk-label" id="drunk-label">しらふ 😊</div>
+      <svg id="character-svg" class="character-svg" width="140" height="170" viewBox="0 0 140 170">
+        <!-- ビールジョッキキャラ -->
+        <!-- 泡 -->
+        <ellipse id="foam1" cx="38" cy="32" rx="22" ry="18" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse id="foam2" cx="58" cy="22" rx="20" ry="16" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse id="foam3" cx="78" cy="28" rx="18" ry="15" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse id="foam4" cx="95" cy="35" rx="16" ry="13" fill="#FFFDE7" opacity="0.95"/>
+        <!-- ジョッキ本体 -->
+        <path id="mug-body" d="M25 45 L30 155 Q30 165 40 165 L100 165 Q110 165 110 155 L115 45 Z" fill="#FDD835"/>
+        <!-- ジョッキ内側の液体 -->
+        <path id="mug-liquid" d="M32 60 L36 155 Q36 160 44 160 L96 160 Q104 160 104 155 L108 60 Z" fill="#F9A825"/>
+        <!-- ジョッキの縁 -->
+        <rect x="23" y="42" width="94" height="10" rx="5" fill="#FBC02D"/>
+        <!-- ハンドル -->
+        <path d="M110 65 Q145 65 145 100 Q145 135 110 135" stroke="#FBC02D" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M110 65 Q138 65 138 100 Q138 135 110 135" stroke="#FDD835" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- 顔 -->
+        <!-- 目（左） -->
+        <circle id="eye-left" cx="55" cy="100" r="8" fill="#333"/>
+        <circle cx="57" cy="98" r="2.5" fill="white"/>
+        <!-- 目（右） -->
+        <circle id="eye-right" cx="85" cy="100" r="8" fill="#333"/>
+        <circle cx="87" cy="98" r="2.5" fill="white"/>
+        <!-- 口 -->
+        <path id="mouth" d="M58 120 Q70 132 82 120" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- ほっぺ -->
+        <ellipse id="cheek-left" cx="42" cy="112" rx="10" ry="7" fill="#FF8A80" opacity="0"/>
+        <ellipse id="cheek-right" cx="98" cy="112" rx="10" ry="7" fill="#FF8A80" opacity="0"/>
+      </svg>
+      <div class="progress-bar-wrap" style="width:100%">
+        <div class="progress-bar" id="drunk-bar" style="width:0%"></div>
+      </div>
+      <div class="alcohol-count" id="alcohol-count">アルコール摂取量: 0.0 単位</div>
+    </div>
+  </div>
+
+  <!-- 体調 -->
+  <div class="card">
+    <div class="card-title">📋 今日の体調</div>
+    <div class="condition-btns">
+      <button class="condition-btn" onclick="setCondition('good')">
+        <span class="emoji">😊</span>バッチリ
+      </button>
+      <button class="condition-btn" onclick="setCondition('tired')">
+        <span class="emoji">😐</span>疲れ気味
+      </button>
+      <button class="condition-btn" onclick="setCondition('bad')">
+        <span class="emoji">😞</span>絶不調
+      </button>
+    </div>
+    <div class="advice-box" id="advice-box" style="display:none"></div>
+  </div>
+
+  <!-- お酒ボタン -->
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      🍹 お酒を追加
+      <button onclick="confirmEnd()" style="font-size:12px;padding:6px 14px;background:linear-gradient(135deg,#FF6B35,#FF8E53);color:white;border:none;border-radius:10px;cursor:pointer;font-weight:700">締める</button>
+    </div>
+    <div class="drink-grid">
+      <button class="drink-btn" style="background:#FFF9C4;color:#5D4037" onclick="addDrink('🍺 ビール大',2.0)">🍺 ビール大</button>
+      <button class="drink-btn" style="background:#FFFDE7;color:#5D4037" onclick="addDrink('🍺 ビール小',1.0)">🍺 ビール小</button>
+      <button class="drink-btn" style="background:#E0F7FA;color:#00695C" onclick="addDrink('🍹 チューハイ大',1.5)">🍹 チューハイ大</button>
+      <button class="drink-btn" style="background:#E0F7FA;color:#00695C" onclick="addDrink('🍹 チューハイ小',0.8)">🍹 チューハイ小</button>
+      <button class="drink-btn" style="background:#F3E5F5;color:#6A1B9A" onclick="addDrink('🍶 日本酒1合',2.0)">🍶 日本酒1合</button>
+      <button class="drink-btn" style="background:#EFEBE9;color:#4E342E" onclick="addDrink('🥃 ウイスキー',1.5)">🥃 ウイスキー</button>
+      <button class="drink-btn" style="background:#E3F2FD;color:#1565C0" onclick="addDrink('💧 お水',0)">💧 お水</button>
+    </div>
+  </div>
+
+  <!-- ログ -->
+  <div class="card" id="log-card" style="display:none">
+    <div class="card-title" id="log-title">📝 今夜の記録</div>
+    <div class="log-list" id="log-list"></div>
+  </div>
+</div>
+
+<!-- タイマータブ -->
+<div id="tab-timer" class="page">
+  <div class="card">
+    <div class="card-title">⏱ 宴会タイマー</div>
+    <div class="timer-display">
+      <div class="timer-main" id="elapsed-timer">--:--</div>
+      <div class="timer-sub">宴会開始からの経過時間</div>
+    </div>
+  </div>
+  <div class="card" id="pace-card" style="display:none">
+    <div class="card-title">🍺 前の1杯からの経過</div>
+    <div class="timer-display">
+      <div class="timer-main" id="last-drink-timer" style="font-size:40px">--:--</div>
+    </div>
+    <div class="pace-display" id="pace-display"></div>
+  </div>
+  <div class="card" id="pace-log-card" style="display:none">
+    <div class="card-title">📊 今夜のペース</div>
+    <div class="log-list" id="pace-log-list"></div>
+  </div>
+</div>
+
+<!-- 翌朝タブ -->
+<div id="tab-morning" class="page">
+  <div id="morning-no-data" class="card" style="text-align:center;padding:40px 20px">
+    <div style="font-size:56px;margin-bottom:12px">🌙</div>
+    <div style="color:#aaa;font-size:15px">答え合わせデータがありません</div>
+    <div style="color:#bbb;font-size:12px;margin-top:8px">お酒を記録して「締める」を押すと<br>翌朝ここに表示されます</div>
+  </div>
+  <div id="morning-check-area" style="display:none">
+    <div class="card" id="morning-summary-card">
+      <div class="card-title">📋 昨夜の記録</div>
+      <div id="morning-summary"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="justify-content:center;font-size:17px">☀️ 今朝の体調は？</div>
+      <button class="morning-btn" onclick="submitMorning('fresh')">
+        <span class="m-emoji">😄</span>
+        <div class="m-info">
+          <div class="m-label">スッキリ！二日酔いなし</div>
+          <div class="m-sub">適量を守れました！</div>
+        </div>
+        <span class="m-exp" style="background:#4CAF50">+30 EXP</span>
+      </button>
+      <button class="morning-btn" onclick="submitMorning('headache')">
+        <span class="m-emoji">😣</span>
+        <div class="m-info">
+          <div class="m-label">少し頭痛…</div>
+          <div class="m-sub">ちょっと飲みすぎたかも</div>
+        </div>
+        <span class="m-exp" style="background:#FF9800">+10 EXP</span>
+      </button>
+      <button class="morning-btn" onclick="submitMorning('terrible')">
+        <span class="m-emoji">🤢</span>
+        <div class="m-info">
+          <div class="m-label">ひどい二日酔い…</div>
+          <div class="m-sub">飲みすぎた、反省</div>
+        </div>
+        <span class="m-exp" style="background:#F44336">+0 EXP</span>
+      </button>
+    </div>
+  </div>
+  <div id="morning-done" style="display:none">
+    <div class="card" style="text-align:center;padding:40px 20px">
+      <div style="font-size:56px;margin-bottom:12px" id="morning-done-emoji">🎉</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:8px" id="morning-done-title">答え合わせ完了！</div>
+      <div style="color:#888;font-size:14px" id="morning-done-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- キャラタブ -->
+<div id="tab-character" class="page">
+  <div class="card">
+    <div class="level-info">
+      <div class="level-num">Lv.<span id="char-level">1</span></div>
+      <div style="color:#aaa;font-size:13px">のみすけ</div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:12px">
+      <svg width="140" height="170" viewBox="0 0 140 170">
+        <ellipse cx="38" cy="32" rx="22" ry="18" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse cx="58" cy="22" rx="20" ry="16" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse cx="78" cy="28" rx="18" ry="15" fill="#FFFDE7" opacity="0.95"/>
+        <ellipse cx="95" cy="35" rx="16" ry="13" fill="#FFFDE7" opacity="0.95"/>
+        <path d="M25 45 L30 155 Q30 165 40 165 L100 165 Q110 165 110 155 L115 45 Z" fill="#FDD835"/>
+        <path d="M32 60 L36 155 Q36 160 44 160 L96 160 Q104 160 104 155 L108 60 Z" fill="#F9A825"/>
+        <rect x="23" y="42" width="94" height="10" rx="5" fill="#FBC02D"/>
+        <path d="M110 65 Q145 65 145 100 Q145 135 110 135" stroke="#FBC02D" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M110 65 Q138 65 138 100 Q138 135 110 135" stroke="#FDD835" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="55" cy="100" r="8" fill="#333"/>
+        <circle cx="57" cy="98" r="2.5" fill="white"/>
+        <circle cx="85" cy="100" r="8" fill="#333"/>
+        <circle cx="87" cy="98" r="2.5" fill="white"/>
+        <path d="M58 120 Q70 132 82 120" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="42" cy="112" rx="10" ry="7" fill="#FF8A80" opacity="0.6"/>
+        <ellipse cx="98" cy="112" rx="10" ry="7" fill="#FF8A80" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="exp-bar-wrap">
+      <div class="exp-bar" id="char-exp-bar" style="width:0%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-top:4px">
+      <span>EXP: <span id="char-exp-current">0</span>/100</span>
+      <span>次のLvまで <span id="char-exp-next">100</span> EXP</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎁 コレクション</div>
+    <div id="unlock-list">
+      <div class="unlock-item unlocked">
+        <span class="unlock-icon">🟡</span>
+        <div class="unlock-info"><div class="unlock-name">ビールイエロー（デフォルト）</div><div class="unlock-cond">Lv.1から使用可能</div></div>
+        <span class="unlock-check">✅</span>
+      </div>
+      <div class="unlock-item" id="unlock-lv3">
+        <span class="unlock-icon">🟠</span>
+        <div class="unlock-info"><div class="unlock-name">サンセットオレンジ</div><div class="unlock-cond">Lv.3で解放</div></div>
+        <span id="check-lv3"></span>
+      </div>
+      <div class="unlock-item" id="unlock-lv5">
+        <span class="unlock-icon">💜</span>
+        <div class="unlock-info"><div class="unlock-name">パープルナイト</div><div class="unlock-cond">Lv.5で解放</div></div>
+        <span id="check-lv5"></span>
+      </div>
+      <div class="unlock-item" id="unlock-lv10">
+        <span class="unlock-icon">⭐</span>
+        <div class="unlock-info"><div class="unlock-name">スペシャルゴールド</div><div class="unlock-cond">Lv.10で解放</div></div>
+        <span id="check-lv10"></span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💡 EXP獲得方法</div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span>😄 翌朝スッキリ</span>
+        <span style="background:#EDE7F6;color:#6A1B9A;padding:3px 12px;border-radius:20px;font-weight:700;font-size:12px">+30 EXP</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span>😣 少し頭痛</span>
+        <span style="background:#EDE7F6;color:#6A1B9A;padding:3px 12px;border-radius:20px;font-weight:700;font-size:12px">+10 EXP</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span>🤢 二日酔い</span>
+        <span style="background:#FAFAFA;color:#aaa;padding:3px 12px;border-radius:20px;font-weight:700;font-size:12px">+0 EXP</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 履歴タブ -->
+<div id="tab-history" class="page">
+  <div id="history-empty" class="card" style="text-align:center;padding:40px 20px">
+    <div style="font-size:48px;margin-bottom:12px">📭</div>
+    <div style="color:#aaa">まだ記録がありません</div>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- 締めるダイアログ -->
+<div class="dialog-overlay" id="end-dialog">
+  <div class="dialog">
+    <div style="font-size:40px;margin-bottom:8px">🌙</div>
+    <h2>今夜の記録を締めますか？</h2>
+    <p id="end-dialog-msg"></p>
+    <div class="dialog-btns">
+      <button class="btn-cancel" onclick="closeDialog('end-dialog')">キャンセル</button>
+      <button class="btn-ok" onclick="doEndSession()">締める</button>
+    </div>
+  </div>
+</div>
+
+<!-- 翌朝結果ダイアログ -->
+<div class="dialog-overlay" id="morning-result-dialog">
+  <div class="dialog">
+    <div style="font-size:48px;margin-bottom:8px" id="morning-result-emoji"></div>
+    <h2>答え合わせ完了！</h2>
+    <p id="morning-result-msg"></p>
+    <button class="btn-ok" onclick="closeDialog('morning-result-dialog')">OK 🎉</button>
+  </div>
+</div>
+
+<!-- スナックバー -->
+<div class="snackbar" id="snackbar"></div>
+
+<script>
+// ========== 状態管理 ==========
+const state = {
+  condition: null,
+  drinks: [],
+  sessionStart: null,
+  lastDrinkTime: null,
+  exp: 0,
+  history: [],
+  hasMorningCheck: false,
+};
+
+let timerInterval = null;
+
+// ========== タブ切り替え ==========
+function switchTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const tabs = ['record','timer','morning','character','history'];
+  document.querySelectorAll('nav button')[tabs.indexOf(name)].classList.add('active');
+  if (name === 'character') updateCharPage();
+  if (name === 'history') updateHistory();
+  if (name === 'morning') updateMorningPage();
+}
+
+// ========== 体調 ==========
+const adviceMap = {
+  good: '💬 コンディション良好！でも飲みすぎには注意ね。目安は3〜4杯まで！',
+  tired: '💬 疲れてるときはお酒が回りやすいよ。2〜3杯を目安に！',
+  bad: '💬 体調が優れないときは1杯で十分！無理しないでね。'
+};
+
+function setCondition(c) {
+  state.condition = c;
+  document.querySelectorAll('.condition-btn').forEach(b => {
+    b.className = 'condition-btn';
+  });
+  const btns = document.querySelectorAll('.condition-btn');
+  const idx = ['good','tired','bad'].indexOf(c);
+  btns[idx].className = 'condition-btn selected-' + c;
+  const box = document.getElementById('advice-box');
+  box.style.display = 'block';
+  box.textContent = adviceMap[c];
+}
+
+// ========== お酒追加 ==========
+function addDrink(name, alcohol) {
+  const now = new Date();
+  if (!state.sessionStart) {
+    state.sessionStart = now;
+    startTimer();
+  }
+
+  // ペース警告
+  if (alcohol > 0 && state.lastDrinkTime) {
+    const minsSince = (now - state.lastDrinkTime) / 60000;
+    if (minsSince < 15) {
+      const banner = document.getElementById('warning-banner');
+      banner.style.display = 'block';
+      setTimeout(() => banner.style.display = 'none', 4000);
+    }
+  }
+
+  if (alcohol > 0) state.lastDrinkTime = now;
+  state.drinks.push({ name, alcohol, time: now });
+  updateDrunkState();
+  updateLogCard();
+  updateBadge();
+}
+
+// ========== 酔い度更新 ==========
+function updateDrunkState() {
+  const total = state.drinks.reduce((s, d) => s + d.alcohol, 0);
+  const level = Math.min(total / 6, 1);
+
+  // ラベル
+  const labels = [
+    [0.2, 'しらふ 😊'],
+    [0.4, 'ほろ酔い 🙂'],
+    [0.6, 'いい感じ 😄'],
+    [0.8, 'かなり酔い 😵'],
+    [1.1, 'バカ酔いゾーン 🚨'],
+  ];
+  const label = labels.find(l => level < l[0])[1];
+  document.getElementById('drunk-label').textContent = label;
+  document.getElementById('drunk-bar').style.width = (level * 100) + '%';
+  document.getElementById('alcohol-count').textContent = 'アルコール摂取量: ' + total.toFixed(1) + ' 単位';
+
+  // キャラクター変化
+  updateCharacter(level);
+}
+
+function updateCharacter(level) {
+  // 液体の色（飲むにつれて濃くなる）
+  const liquidColor = interpolateColor('#F9A825', '#E53935', level);
+  document.getElementById('mug-liquid').setAttribute('fill', liquidColor);
+
+  // ほっぺ
+  const cheekOpacity = Math.max(0, (level - 0.2) * 1.2);
+  document.getElementById('cheek-left').setAttribute('opacity', Math.min(cheekOpacity, 0.9));
+  document.getElementById('cheek-right').setAttribute('opacity', Math.min(cheekOpacity, 0.9));
+
+  // 目（据わる）
+  if (level > 0.7) {
+    document.getElementById('eye-left').setAttribute('ry', '4');
+    document.getElementById('eye-left').setAttribute('rx', '8');
+    document.getElementById('eye-right').setAttribute('ry', '4');
+    document.getElementById('eye-right').setAttribute('rx', '8');
+    // 細目に
+    document.getElementById('eye-left').setAttribute('r', '');
+    setEyeDrunk(true);
+  } else {
+    setEyeDrunk(false);
+  }
+
+  // 口
+  const mouth = document.getElementById('mouth');
+  if (level > 0.7) {
+    mouth.setAttribute('d', 'M58 126 Q70 118 82 126'); // へろへろ
+  } else if (level > 0.4) {
+    mouth.setAttribute('d', 'M55 118 Q70 134 85 118'); // 大きな笑顔
+  } else {
+    mouth.setAttribute('d', 'M58 120 Q70 132 82 120'); // 通常
+  }
+
+  // キャラ傾き（千鳥足）
+  const svg = document.getElementById('character-svg');
+  if (level > 0.6) {
+    const angle = (level - 0.6) * 25;
+    const wobble = Math.sin(Date.now() / 300) * angle * 0.5;
+    svg.style.transform = `rotate(${wobble}deg)`;
+  } else {
+    svg.style.transform = 'rotate(0deg)';
+  }
+}
+
+function setEyeDrunk(drunk) {
+  const eyeL = document.getElementById('eye-left');
+  const eyeR = document.getElementById('eye-right');
+  if (drunk) {
+    eyeL.setAttribute('rx', '8');
+    eyeL.setAttribute('ry', '3');
+    eyeR.setAttribute('rx', '8');
+    eyeR.setAttribute('ry', '3');
+    eyeL.tagName === 'circle' && eyeL.setAttribute('r', '0');
+  }
+}
+
+function interpolateColor(c1, c2, t) {
+  const r1=parseInt(c1.slice(1,3),16), g1=parseInt(c1.slice(3,5),16), b1=parseInt(c1.slice(5,7),16);
+  const r2=parseInt(c2.slice(1,3),16), g2=parseInt(c2.slice(3,5),16), b2=parseInt(c2.slice(5,7),16);
+  const r=Math.round(r1+(r2-r1)*t), g=Math.round(g1+(g2-g1)*t), b=Math.round(b1+(b2-b1)*t);
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+// ========== ログ表示 ==========
+function updateLogCard() {
+  const card = document.getElementById('log-card');
+  const list = document.getElementById('log-list');
+  const title = document.getElementById('log-title');
+  if (state.drinks.length === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  title.textContent = `📝 今夜の記録（${state.drinks.length}杯）`;
+  list.innerHTML = '';
+  state.drinks.forEach((d, i) => {
+    const t = d.time;
+    const timeStr = pad(t.getHours()) + ':' + pad(t.getMinutes());
+    let paceHtml = '';
+    if (i > 0 && d.alcohol > 0) {
+      const mins = Math.round((d.time - state.drinks[i-1].time) / 60000);
+      const cls = mins < 15 ? 'pace-fast' : 'pace-ok';
+      paceHtml = `<span class="log-pace ${cls}">+${mins}分</span>`;
+    }
+    list.innerHTML += `
+      <div class="log-item">
+        <span class="log-num">${i+1}杯目</span>
+        <span class="log-name">${d.name}</span>
+        ${paceHtml}
+        <span class="log-time">${timeStr}</span>
+      </div>`;
+  });
+}
+
+// ========== バッジ ==========
+function updateBadge() {
+  const badge = document.getElementById('drink-badge');
+  if (state.drinks.length > 0) {
+    badge.style.display = 'block';
+    badge.textContent = state.drinks.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ========== タイマー ==========
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    updateTimerDisplay();
+    // 千鳥足アニメ更新
+    const total = state.drinks.reduce((s,d) => s + d.alcohol, 0);
+    const level = Math.min(total / 6, 1);
+    if (level > 0.6) updateCharacter(level);
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  if (!state.sessionStart) return;
+  const elapsed = Math.floor((Date.now() - state.sessionStart) / 1000);
+  document.getElementById('elapsed-timer').textContent = formatTime(elapsed);
+
+  const paceCard = document.getElementById('pace-card');
+  const paceLogCard = document.getElementById('pace-log-card');
+  if (state.lastDrinkTime) {
+    paceCard.style.display = 'block';
+    paceLogCard.style.display = 'block';
+    const since = Math.floor((Date.now() - state.lastDrinkTime) / 1000);
+    document.getElementById('last-drink-timer').textContent = formatTime(since);
+
+    const mins = Math.floor(since / 60);
+    const disp = document.getElementById('pace-display');
+    if (mins < 15) {
+      disp.style.background = '#FFEBEE'; disp.style.color = '#C62828';
+      disp.textContent = '⚠️ ペース早すぎ！お水を飲んで！';
+    } else if (mins < 30) {
+      disp.style.background = '#FFF8E1'; disp.style.color = '#E65100';
+      disp.textContent = '😊 もう少しゆっくり飲もう';
+    } else {
+      disp.style.background = '#E8F5E9'; disp.style.color = '#2E7D32';
+      disp.textContent = '✅ いいペースです！';
+    }
+
+    // ペースログ
+    const paceList = document.getElementById('pace-log-list');
+    paceList.innerHTML = '';
+    state.drinks.forEach((d, i) => {
+      let gap = '';
+      if (i > 0 && d.alcohol > 0) {
+        const m = Math.round((d.time - state.drinks[i-1].time) / 60000);
+        const cls = m < 15 ? 'pace-fast' : 'pace-ok';
+        gap = `<span class="log-pace ${cls}">+${m}分</span>`;
+      }
+      const t = d.time;
+      paceList.innerHTML += `<div class="log-item">
+        <span class="log-num">${i+1}杯</span>
+        <span class="log-name">${d.name}</span>
+        ${gap}
+      </div>`;
+    });
+  }
+}
+
+function formatTime(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+  return `${pad(m)}:${pad(s)}`;
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+
+// ========== 記録締め ==========
+function confirmEnd() {
+  if (state.drinks.length === 0) { showSnackbar('まだお酒が記録されていません'); return; }
+  const total = state.drinks.reduce((s,d) => s+d.alcohol, 0);
+  document.getElementById('end-dialog-msg').textContent =
+    `${state.drinks.length}杯（${total.toFixed(1)}単位）を記録します。翌朝に答え合わせができます。`;
+  document.getElementById('end-dialog').classList.add('open');
+}
+
+function doEndSession() {
+  const total = state.drinks.reduce((s,d) => s+d.alcohol, 0);
+  state.history.unshift({
+    date: new Date(),
+    condition: state.condition,
+    drinks: [...state.drinks],
+    totalAlcohol: total,
+    morningResult: null,
+    expGained: 0,
+  });
+  state.drinks = [];
+  state.condition = null;
+  state.sessionStart = null;
+  state.lastDrinkTime = null;
+  state.hasMorningCheck = true;
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  updateDrunkState();
+  updateLogCard();
+  updateBadge();
+  closeDialog('end-dialog');
+
+  document.getElementById('morning-alert-banner').style.display = 'flex';
+  document.getElementById('morning-badge').style.display = 'block';
+  document.getElementById('elapsed-timer').textContent = '--:--';
+  document.getElementById('pace-card').style.display = 'none';
+
+  showSnackbar('🌙 記録を締めました！翌朝チェックを忘れずに');
+}
+
+// ========== 翌朝 ==========
+function updateMorningPage() {
+  const hasCheck = state.history.length > 0 && state.history[0].morningResult === null;
+  document.getElementById('morning-no-data').style.display = hasCheck ? 'none' : 'block';
+  document.getElementById('morning-check-area').style.display = hasCheck ? 'block' : 'none';
+  document.getElementById('morning-done').style.display = 'none';
+
+  if (hasCheck) {
+    const rec = state.history[0];
+    document.getElementById('morning-summary').innerHTML = `
+      <div style="font-size:15px;font-weight:700;color:#555">${rec.drinks.length}杯 / ${rec.totalAlcohol.toFixed(1)}単位</div>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+        ${rec.drinks.map(d => `<div style="font-size:13px;color:#999">・${d.name}</div>`).join('')}
+      </div>`;
+  }
+}
+
+function submitMorning(result) {
+  if (state.history.length === 0) return;
+  const expMap = { fresh: 30, headache: 10, terrible: 0 };
+  const gained = expMap[result];
+  state.exp += gained;
+  state.history[0].morningResult = result;
+  state.history[0].expGained = gained;
+  state.hasMorningCheck = false;
+
+  document.getElementById('morning-badge').style.display = 'none';
+  document.getElementById('morning-alert-banner').style.display = 'none';
+
+  const msgs = {
+    fresh: { emoji: '🎉', title: 'パーフェクト！', msg: `適量を守れました！経験値+${gained}EXPゲット！` },
+    headache: { emoji: '💪', title: 'お疲れ様！', msg: `次はもう少し控えめに。経験値+${gained}EXP` },
+    terrible: { emoji: '😅', title: '反省…', msg: `飲みすぎたね。次回に活かそう！体を大切に。` },
+  };
+  const m = msgs[result];
+  document.getElementById('morning-result-emoji').textContent = m.emoji;
+  document.getElementById('morning-result-msg').textContent = m.msg;
+  document.getElementById('morning-result-dialog').classList.add('open');
+
+  updateCharPage();
+  updateHistory();
+}
+
+// ========== キャラページ ==========
+function updateCharPage() {
+  const level = Math.floor(state.exp / 100) + 1;
+  const expInLevel = state.exp % 100;
+  document.getElementById('char-level').textContent = level;
+  document.getElementById('char-exp-current').textContent = expInLevel;
+  document.getElementById('char-exp-next').textContent = 100 - expInLevel;
+  document.getElementById('char-exp-bar').style.width = expInLevel + '%';
+  document.getElementById('header-level').textContent = level;
+  document.getElementById('header-exp').textContent = state.exp;
+
+  const unlocks = [
+    { id: 'lv3', level: 3 },
+    { id: 'lv5', level: 5 },
+    { id: 'lv10', level: 10 },
+  ];
+  unlocks.forEach(u => {
+    const el = document.getElementById('unlock-' + u.id);
+    const check = document.getElementById('check-' + u.id);
+    if (level >= u.level) {
+      el.classList.add('unlocked');
+      check.textContent = '✅';
+    } else {
+      el.classList.remove('unlocked');
+      check.textContent = '';
+    }
+  });
+}
+
+// ========== 履歴 ==========
+function updateHistory() {
+  const list = document.getElementById('history-list');
+  const empty = document.getElementById('history-empty');
+  if (state.history.length === 0) {
+    empty.style.display = 'block';
+    list.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  const morningIcons = { fresh: '😄', headache: '😣', terrible: '🤢', null: '❓' };
+  list.innerHTML = state.history.map(rec => {
+    const d = rec.date;
+    const dateStr = `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const icon = morningIcons[rec.morningResult] || '❓';
+    return `<div class="history-item">
+      <div style="flex:1">
+        <div class="history-date">${dateStr}</div>
+        <div class="history-detail">${rec.drinks.length}杯 / ${rec.totalAlcohol.toFixed(1)}単位</div>
+        ${rec.expGained > 0 ? `<div class="history-exp">+${rec.expGained} EXP 獲得</div>` : ''}
+      </div>
+      <div class="history-morning">${icon}</div>
+    </div>`;
+  }).join('');
+}
+
+// ========== ダイアログ ==========
+function closeDialog(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'morning-result-dialog') updateMorningPage();
+}
+
+// ========== スナックバー ==========
+function showSnackbar(msg) {
+  const sb = document.getElementById('snackbar');
+  sb.textContent = msg;
+  sb.classList.add('show');
+  setTimeout(() => sb.classList.remove('show'), 3000);
+}
+
+// 初期化
+updateCharPage();
+</script>
+</body>
+</html>
